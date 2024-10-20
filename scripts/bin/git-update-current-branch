@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+main() {
+    local current
+    current="$(git branch --show-current)"
+    git pull origin "$current" "$@"
+}
+
+main "$@"
