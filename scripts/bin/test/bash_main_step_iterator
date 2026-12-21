@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+
+calls=(
+    a
+    b
+    c
+    d
+)
+main() {
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -y|--non-interactive)
+                local non_interactive=1
+                ;;
+            *)
+                shift
+                ;;
+        esac
+    done
+
+    for call in "${calls[@]}"; do
+        if [[ -n $non_interactive ]]; then
+            $call
+        else
+            read -r -n1 -p "Execute $call?(y/N)"
+            echo
+            if  [[ $REPLY =~ ^[Yy]$ ]]; then
+                $call
+            fi
+        fi
+    done
+}
+
+a() {
+    echo "hi ${FUNCNAME[0]}"
+}
+b() {
+    echo "hi ${FUNCNAME[0]}"
+}
+c() {
+    echo "hi ${FUNCNAME[0]}"
+}
+d() {
+    echo "hi ${FUNCNAME[0]}"
+}
+
+main "$@"

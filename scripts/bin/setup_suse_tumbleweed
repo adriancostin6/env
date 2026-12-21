@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+
+# Make SUSE Tumbleweed cozy & ready for dev work.
+
+steps=(
+    install_zypper_pkgs
+)
+
+main() {
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -y|--non-interactive)
+                local non_interactive=1
+                shift
+                ;;
+            *)
+                shift
+                ;;
+        esac
+    done
+
+    for step in "${steps[@]}"; do
+        if [[ -n $non_interactive ]]; then
+            echo "Calling $step"
+            $step
+        else
+            read -r -n1 -p "Execute $step?(y/N)"
+            echo
+            if  [[ $REPLY =~ ^[Yy]$ ]]; then
+                echo "Calling $step"
+                $step
+            fi
+        fi
+    done
+}
+
+install_zypper_pkgs(){
+  sudo zypper refresh
+  sudp zypper dup
+
+  # Build tools
+  local pkg_patterns=(
+    devel_basis
+    devel_C_C++
+    devel_java
+    devel_python3
+    devel_web
+  )
+  sudo zypper --non-interactive install --type pattern "${pkg_patterns[@]}"
+
+  # Dev tools
+  local pkgs=(
+    7zip
+    bat bat-bash-completion
+    cmake
+    curl
+    eza eza-bash-completion
+    fd fd-bash-completion
+    fzf fzf-bash-completion
+    gh gh-bash-completion
+    git git-gui gitk git-delta
+    jfrog-cli jfrog-cli-bash-completion
+    ncdu
+    neovim
+    ripgrep ripgrep-bash-completion
+    wezterm wezterm-bash-completion
+    yazi yazi-bash-completion
+    zoxide
+  )
+  sudo zypper --non-interactive install "${pkgs[@]}"
+}
+
+main "$@"
