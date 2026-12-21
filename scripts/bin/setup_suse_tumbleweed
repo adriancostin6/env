@@ -4,6 +4,7 @@
 
 steps=(
     install_zypper_pkgs
+    install_user_fonts
 )
 
 main() {
@@ -35,8 +36,8 @@ main() {
 }
 
 install_zypper_pkgs(){
-  sudo zypper refresh
-  sudp zypper dup
+  sudo zypper --non-interactive refresh
+  sudo zypper --non-interactive update
 
   # Build tools
   local pkg_patterns=(
@@ -68,6 +69,33 @@ install_zypper_pkgs(){
     zoxide
   )
   sudo zypper --non-interactive install "${pkgs[@]}"
+}
+
+install_user_fonts() {
+    local user_font_dir="$XDG_DATA_HOME/fonts"
+    mkdir -p "$user_font_dir"
+
+    if [[ -n $non_interactive ]]; then
+        rm -rf "${user_font_dir:?}/*"
+    else
+        read -r -n1 -p "Clear user fonts in $user_font_dir?(y/N)"
+        echo
+        if  [[ $REPLY =~ ^[Yy]$ ]]; then
+            rm -rf "${user_font_dir:?}/*"
+        fi
+    fi
+
+    local userfont_urls=(
+        "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/IosevkaTermSlab.tar.xz"
+    )
+    local download_dir="${FUNCNAME[0]}-download"
+    rm -rf "$download_dir" && mkdir -p "$download_dir"
+    for url in "${userfont_urls[@]}"; do
+        wget --show-progress --directory-prefix "$download_dir" "$url"
+    done
+
+    find "$download_dir" -name '*.tar.*' -type f -exec tar xvf {} --directory "$user_font_dir" \;
+    rm -rf "$download_dir"
 }
 
 main "$@"
