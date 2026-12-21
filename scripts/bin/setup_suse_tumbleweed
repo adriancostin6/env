@@ -5,6 +5,7 @@
 steps=(
     install_zypper_pkgs
     install_user_fonts
+    install_user_tools
 )
 
 main() {
@@ -22,13 +23,11 @@ main() {
 
     for step in "${steps[@]}"; do
         if [[ -n $non_interactive ]]; then
-            echo "Calling $step"
             $step
         else
             read -r -n1 -p "Execute $step?(y/N)"
             echo
             if  [[ $REPLY =~ ^[Yy]$ ]]; then
-                echo "Calling $step"
                 $step
             fi
         fi
@@ -96,6 +95,25 @@ install_user_fonts() {
 
     find "$download_dir" -name '*.tar.*' -type f -exec tar xvf {} --directory "$user_font_dir" \;
     rm -rf "$download_dir"
+}
+
+install_user_tools() {
+    local recipes=(
+        "curl -s https://ohmyposh.dev/install.sh | bash -s"
+        "curl -fsSL https://gh.io/copilot-install | bash"
+    )
+
+    for recipe in "${recipes[@]}"; do
+        if [[ -n $non_interactive ]]; then
+            eval "$recipe"
+        else
+            read -r -n1 -p "Run: $recipe?(y/N)"
+            echo
+            if  [[ $REPLY =~ ^[Yy]$ ]]; then
+                eval "$recipe"
+            fi
+        fi
+    done
 }
 
 main "$@"
