@@ -6,12 +6,11 @@ local appearance = wezterm.gui.get_appearance()
 local schemes = wezterm.get_builtin_color_schemes()
 
 if appearance:find('Dark') then
---  M.default = 'rose-pine-moon'
-  M.default = 'Everforest Dark Soft (Gogh)'
+  M.default = 'GruvboxDark'
   M.system = 'dark'
 else
 --  M.default = 'rose-pine-dawn'
-  M.default = 'Everforest Light Soft (Gogh)'
+  M.default = 'GruvboxLight'
   M.system = 'light'
 end
 
