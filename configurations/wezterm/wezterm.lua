@@ -2,8 +2,6 @@ local wezterm = require'wezterm'
 
 local themes = require'themes'
 local binds = require'binds'
-local utils = require'utils'
-local operating_system = require'operating_system'
 
 -- +--------+
 -- | events |
@@ -40,10 +38,27 @@ config.set_environment_variables = {
 
 config.keys = binds
 
-if operating_system.isWindows() then
+if wezterm.target_triple == 'x86_64-pc-windows-msvc' then
   config.default_prog = { 'pwsh.exe' }
 else
   config.default_prog = { 'bash' }
+end
+
+-- Load overrides module, used to mutate config for local only settings
+-- HAS to define the apply funciton, that will add configs
+-- Example:
+-- local M = {}
+-- 
+-- function M.apply(config)
+--   print('Disabling Wayland...')
+--   config.enable_wayland = false
+-- end
+-- 
+-- return M
+local has_overrides, overrides = pcall(require, 'overrides')
+if has_overrides then
+  print('Applying local overrides')
+  overrides.apply(config)
 end
 
 return config
