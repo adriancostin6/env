@@ -1,7 +1,8 @@
 [alias]
-       amend = commit --amend
+       am = commit --amend
        cp = cherry-pick
-       fixup = commit --fixup
+       fix = commit --fixup
+       ll = log --stat --patch
        lo = log --oneline
        lp = log --patch
        ls = log --stat
